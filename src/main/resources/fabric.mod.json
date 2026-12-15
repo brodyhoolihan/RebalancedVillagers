@@ -1,0 +1,24 @@
+{
+	"schemaVersion": 1,
+	"id": "villagertrades",
+	"version": "${version}",
+	"name": "Villager Trades",
+	"description": "Server-side only. Remove, edit or add villager trades per profession, and configure zombie-villager curing discounts, via config/villagertrades.json.",
+	"authors": [],
+	"license": "MIT",
+	"environment": "server",
+	"entrypoints": {
+		"server": [
+			"dev.villagertrades.VillagerTradesMod"
+		]
+	},
+	"mixins": [
+		"villagertrades.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.20.1",
+		"minecraft": "~26.3",
+		"java": ">=25",
+		"fabric-api": "*"
+	}
+}

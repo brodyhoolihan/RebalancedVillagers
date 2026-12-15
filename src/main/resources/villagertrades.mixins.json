@@ -1,0 +1,14 @@
+{
+	"required": true,
+	"package": "dev.villagertrades.mixin",
+	"compatibilityLevel": "JAVA_25",
+	"mixins": [
+		"AbstractVillagerMixin",
+		"VillagerTradeMixin",
+		"VillagerMixin",
+		"ZombieVillagerAccessor"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}
