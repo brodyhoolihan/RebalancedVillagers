@@ -3,12 +3,12 @@
 	"id": "villagertrades",
 	"version": "${version}",
 	"name": "Villager Trades",
-	"description": "Server-side only. Remove, edit or add villager trades per profession, and configure zombie-villager curing discounts, via config/villagertrades.json.",
+	"description": "Remove, edit or add villager trades per profession, and configure zombie-villager curing discounts, via config/villagertrades.json.",
 	"authors": [],
 	"license": "MIT",
-	"environment": "server",
+	"environment": "*",
 	"entrypoints": {
-		"server": [
+		"main": [
 			"dev.villagertrades.VillagerTradesMod"
 		]
 	},
