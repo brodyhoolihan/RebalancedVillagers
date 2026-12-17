@@ -100,7 +100,7 @@ public final class TradeEngine {
         MerchantOffer current = offer;
         for (Rule r : active.rules()) {
             Rule.Kind kind = r.kind();
-            if (kind == Rule.Kind.ADD) continue;
+            if (kind == Rule.Kind.ADD || kind == Rule.Kind.DISCOUNT) continue;
             if (!r.appliesTo(ctx.profession(), ctx.level()) || !r.matches(current)) continue;
             if (kind == Rule.Kind.REMOVE) return null;
             try {
@@ -125,6 +125,34 @@ public final class TradeEngine {
             } catch (RuntimeException e) {
                 LOGGER.error("Added trade failed to build, skipping: {}", e.getMessage());
             }
+        }
+    }
+
+    // ------------------------------------------------------------------ discount caps
+
+    /** Strictest maxDiscount of all matching discount rules of the given scope, or -1 if none match. */
+    private static int discountCap(MerchantOffer offer, boolean totalScope) {
+        int cap = -1;
+        for (Rule r : active.rules()) {
+            if (r.kind() != Rule.Kind.DISCOUNT || r.scopeAll() != totalScope || !r.matches(offer)) continue;
+            cap = cap < 0 ? r.maxDiscount : Math.min(cap, r.maxDiscount);
+        }
+        return cap;
+    }
+
+    /** Limits this mod's cure discount for one offer ("cure" scope rules). Returns the discount to actually apply. */
+    public static int capCureDiscount(MerchantOffer offer, int discount) {
+        int cap = discountCap(offer, false);
+        return cap >= 0 ? Math.min(discount, cap) : discount;
+    }
+
+    /** Limits the total discount of each offer ("all" scope rules), after every discount has been applied. */
+    public static void capTotalDiscounts(Iterable<MerchantOffer> offers) {
+        for (MerchantOffer offer : offers) {
+            int diff = offer.getSpecialPriceDiff();
+            if (diff >= 0) continue; // only discounts, never surcharges
+            int cap = discountCap(offer, true);
+            if (cap >= 0 && -diff > cap) offer.setSpecialPriceDiff(-cap);
         }
     }
 
