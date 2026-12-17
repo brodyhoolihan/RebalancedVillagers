@@ -72,7 +72,8 @@ public final class CureTracker {
         long discount = (long) cures * c.emeraldDiscountPerCure;
         int d = (int) Math.min(discount, 1_000_000L);
         for (MerchantOffer offer : villager.getOffers()) {
-            offer.addToSpecialPriceDiff(-d); // vanilla keeps the final price at >= 1 item
+            int applied = TradeEngine.capCureDiscount(offer, d); // per-trade "discount" rules
+            if (applied > 0) offer.addToSpecialPriceDiff(-applied); // vanilla keeps the final price at >= 1 item
         }
     }
 
