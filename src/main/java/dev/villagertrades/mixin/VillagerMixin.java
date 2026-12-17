@@ -1,6 +1,7 @@
 package dev.villagertrades.mixin;
 
 import dev.villagertrades.CureTracker;
+import dev.villagertrades.TradeEngine;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ai.village.ReputationEventType;
 import net.minecraft.world.entity.npc.villager.Villager;
@@ -24,6 +25,8 @@ public abstract class VillagerMixin {
     /** Vanilla has just applied reputation/Hero discounts to this villager's offers for this player; add ours on top. */
     @Inject(method = "updateSpecialPrices", at = @At("RETURN"))
     private void villagertrades$applyCureDiscount(Player player, CallbackInfo ci) {
-        CureTracker.applyDiscount((Villager) (Object) this, player);
+        Villager self = (Villager) (Object) this;
+        CureTracker.applyDiscount(self, player);
+        TradeEngine.capTotalDiscounts(self.getOffers());
     }
 }
