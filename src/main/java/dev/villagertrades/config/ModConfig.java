@@ -112,8 +112,16 @@ public final class ModConfig {
         public TradeSpec trade;
         /** add: probability (0.0-1.0) that a villager gets this trade when it rolls that level. 1.0 = always. */
         public double chance = 1.0;
+        /** discount: the most the matched trades can be discounted, in items off the first cost slot. 0 = never discounted. */
+        public Integer maxDiscount;
+        /** discount: "cure" = caps only this mod's cure discount (default); "all" = caps the total discount (cure, trading reputation, Hero of the Village). */
+        public String scope = "cure";
 
-        public enum Kind { REMOVE, EDIT, ADD }
+        public boolean scopeAll() {
+            return "all".equalsIgnoreCase(scope);
+        }
+
+        public enum Kind { REMOVE, EDIT, ADD, DISCOUNT }
 
         public Kind kind() {
             if (action == null) return null;
@@ -121,6 +129,7 @@ public final class ModConfig {
                 case "remove" -> Kind.REMOVE;
                 case "edit" -> Kind.EDIT;
                 case "add" -> Kind.ADD;
+                case "discount" -> Kind.DISCOUNT;
                 default -> null;
             };
         }
@@ -149,6 +158,10 @@ public final class ModConfig {
                     if (set == null) return "edit rules need a 'set' block";
                     err = set.validate();
                     if (err != null) return err;
+                    return match == null ? null : match.validate();
+                case DISCOUNT:
+                    if (maxDiscount == null || maxDiscount < 0) return "discount rules need 'maxDiscount' (0 or more)";
+                    if (!"cure".equalsIgnoreCase(scope) && !"all".equalsIgnoreCase(scope)) return "'scope' must be cure or all";
                     return match == null ? null : match.validate();
                 case ADD:
                     if (level == 0) return "add rules need a specific level (1-5)";
